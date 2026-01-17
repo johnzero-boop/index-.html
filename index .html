@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loyalty Test</title>
+<style>
+body {
+  background: black;
+  color: #e6e6e6;
+  font-family: 'Arial', sans-serif;
+  text-align: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.container {
+  max-width: 700px;
+  margin: auto;
+  padding: 20px;
+}
+button, input {
+  width: 90%;
+  padding: 15px;
+  margin-top: 15px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+}
+button {
+  background: #ff0000;
+  color: #fff;
+  cursor: pointer;
+}
+button:hover {background:#ff4d4d;}
+#flashImage, #jumpScare {
+  position: fixed;
+  z-index: 9999;
+  display: none;
+}
+#flashImage {
+  top: 10px;
+  right: 10px;
+  max-width: 150px;
+  max-height: 150px;
+}
+#jumpScare {
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background-size: cover;
+  background-position: center;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Loyalty Test</h1>
+<div id="questionBox"></div>
+<div id="answersBox"></div>
+<button id="nextBtn" style="display:none;" onclick="nextQuestion()">Next</button>
+</div>
+<img id="flashImage" src="https://i.imgur.com/2bQ7fQJ.png" alt="scary flash">
+<div id="jumpScare"></div>
+<audio id="jumpAudio" src="https://www.myinstants.com/media/sounds/jumpscare-scream.mp3"></audio>
+<audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" loop autoplay></audio>
+
+<script>
+const questions = [
+  {q: "Do you trust your friends?", a: ["Yes","No","Sometimes"], correct: 0},
+  {q: "Have you ever lied to someone?", a: ["Yes","No","Prefer not to say"], correct: 0},
+  {q: "Would you follow instructions blindly?", a: ["Yes","No","Maybe"], correct: 0},
+  {q: "Do you believe in loyalty tests?", a: ["Yes","No","Not really"], correct: 0}
+];
+
+let current = 0;
+function showQuestion(){
+  const q = questions[current];
+  let html = `<h2>${q.q}</h2>`;
+  q.a.forEach((ans,i)=>{
+    html += `<button onclick='checkAnswer(${i})'>${ans}</button>`;
+  });
+  document.getElementById('questionBox').innerHTML = html;
+}
+
+function checkAnswer(i){
+  if(Math.random() < 0.35){
+    const flash = document.getElementById('flashImage');
+    flash.style.display='block';
+    setTimeout(()=>{flash.style.display='none';},1000);
+  }
+
+  if(Math.random() < 0.2){
+    triggerJumpScare();
+  }
+
+  document.getElementById('answersBox').innerHTML = `You selected: ${questions[current].a[i]}`;
+  document.getElementById('nextBtn').style.display='inline-block';
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= questions.length){
+    document.getElementById('questionBox').innerHTML = '<h2>Congratulations! You made it to the end. You got pranked by John 😈</h2>';
+    document.getElementById('answersBox').innerHTML = '';
+    document.getElementById('nextBtn').style.display='none';
+    return;
+  }
+  document.getElementById('answersBox').innerHTML = '';
+  document.getElementById('nextBtn').style.display='none';
+  showQuestion();
+}
+
+function triggerJumpScare(){
+  const js = document.getElementById('jumpScare');
+  js.style.backgroundImage='url(https://i.imgur.com/3ZQK7bG.png)';
+  js.style.display='block';
+  const audio = document.getElementById('jumpAudio');
+  audio.play();
+  setTimeout(()=>{js.style.display='none';},1200);
+}
+
+showQuestion();
+</script>
+</body>
+</html>
